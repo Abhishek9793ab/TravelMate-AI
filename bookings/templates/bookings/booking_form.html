@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Passenger Details | TravelMate AI{% endblock %}
+
+{% block extra_css %}
+<style>
+.booking-page {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 20px;
+    color: #172b4d;
+}
+
+.booking-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.booking-heading h1 {
+    color: #123b75;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.booking-heading p {
+    color: #64748b;
+}
+
+.booking-card {
+    background: #fff;
+    border: 1px solid #dbeafe;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 30px rgba(15, 45, 90, .07);
+}
+
+.booking-card h2 {
+    color: #123b75;
+    font-size: 20px;
+    font-weight: 750;
+    margin-bottom: 20px;
+}
+
+.booking-card p {
+    margin-bottom: 15px;
+}
+
+.booking-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+    color: #334155;
+}
+
+.booking-card input,
+.booking-card select {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #172b4d;
+    outline: none;
+}
+
+.booking-card input:focus,
+.booking-card select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+}
+
+.booking-card input[readonly] {
+    background: #eff6ff;
+    color: #123b75;
+    font-weight: 650;
+}
+
+.booking-card ul.errorlist {
+    color: #dc2626;
+    font-size: 12px;
+    list-style: none;
+    padding: 0;
+    margin: 5px 0;
+}
+
+.fare-body { font-size: 15px; color: #172b4d; margin-bottom: 8px; }
+.fare-body .fare-total { font-size: 28px; font-weight: 800; color: #123b75; }
+.fare-body .fare-badge { display:inline-block; margin-left:8px; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700; background:#fef3c7; color:#92400e; }
+.fare-body .fare-badge.live { background:#dcfce7; color:#166534; }
+.fare-hint { color:#64748b; font-size:12px; }
+.journey-note {
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.passenger-block {
+    border: 1px solid #dbeafe;
+    background: #f8fbff;
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 15px;
+}
+
+.passenger-block h3 {
+    font-size: 16px;
+    font-weight: 750;
+    color: #1d4ed8;
+    margin-bottom: 15px;
+}
+
+.booking-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1d4ed8, #123b75);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.booking-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(29, 78, 216, .22);
+}
+
+.booking-alert {
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.booking-alert.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.booking-alert.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+@media(max-width: 600px) {
+    .booking-page {
+        padding: 12px;
+        margin: 20px auto;
+    }
+
+    .booking-card {
+        padding: 17px;
+    }
+
+    .booking-heading h1 {
+        font-size: 24px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="booking-page">
+
+    <div class="booking-heading">
+        <h1>Complete Your Journey</h1>
+        <p>Enter passenger details to save your TravelMate booking.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="booking-alert {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" id="bookingForm">
+        {% csrf_token %}
+
+        <div class="booking-card">
+            <h2>Journey Details</h2>
+
+            <div class="journey-note">
+                Your selected train and journey information are already filled.
+                You do not need to search for the train again.
+            </div>
+
+            {{ booking_form.non_field_errors }}
+            {{ booking_form.as_p }}
+        </div>
+
+        <div class="booking-card">
+            <h2>Passenger Details</h2>
+
+            <div id="passengerContainer">
+                {% for form in passenger_forms %}
+                    <div class="passenger-block">
+                        <h3>Passenger {{ forloop.counter }}</h3>
+                        {{ form.non_field_errors }}
+                        {{ form.as_p }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <input type="hidden" name="distance_km" id="distanceKm" value="{{ extras.distance_km }}">
+        <input type="hidden" name="train_type" id="trainType" value="{{ extras.train_type }}">
+
+        <div class="booking-card fare-preview" id="farePreview">
+            <h2>Ticket Fare</h2>
+            <div id="fareBody" class="fare-body">Select a travel class to see the ticket price.</div>
+            <small class="fare-hint">Fare is per adult. It is an approximate estimate unless marked “live fare”. Final fare is shown on IRCTC.</small>
+        </div>
+
+        <div class="booking-card">
+            <h2>Confirm Booking Details</h2>
+            <p>
+                Please check your train, journey date and passenger information
+                before saving.
+            </p>
+
+            <button type="submit" class="booking-btn" id="submitButton">
+                Save Booking Details
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<template id="passengerTemplate">
+    <div class="passenger-block">
+        <h3>Passenger __NUM__</h3>
+        {{ empty_passenger_form.as_p }}
+    </div>
+</template>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const countInput = document.getElementById("id_total_passengers");
+    const container = document.getElementById("passengerContainer");
+    const template = document.getElementById("passengerTemplate");
+    const bookingForm = document.getElementById("bookingForm");
+    const submitButton = document.getElementById("submitButton");
+
+    if (!countInput || !container || !template) {
+        return;
+    }
+
+    function syncPassengers() {
+        let count = parseInt(countInput.value, 10);
+
+        if (isNaN(count)) {
+            count = 1;
+        }
+
+        count = Math.max(1, Math.min(6, count));
+
+        let current = container.querySelectorAll(".passenger-block").length;
+
+        while (current < count) {
+            let html = template.innerHTML;
+
+            html = html.replaceAll("__INDEX__", current);
+            html = html.replaceAll("__NUM__", current + 1);
+
+            container.insertAdjacentHTML("beforeend", html);
+            current++;
+        }
+
+        while (current > count) {
+            container.lastElementChild.remove();
+            current--;
+        }
+    }
+
+    countInput.addEventListener("input", syncPassengers);
+    countInput.addEventListener("change", syncPassengers);
+
+    syncPassengers();
+
+    // ---------- live fare preview ----------
+    const fareBody = document.getElementById("fareBody");
+    const val = id => (document.getElementById(id) || {}).value || "";
+    let fareTimer = null, fareReq = 0;
+
+    async function updateFare() {
+        const cls = val("id_travel_class");
+        if (!cls) { fareBody.textContent = "Select a travel class to see the ticket price."; return; }
+        const me = ++fareReq;
+        fareBody.textContent = "Calculating fare...";
+        const count = Math.max(1, Math.min(6, parseInt(val("id_total_passengers"), 10) || 1));
+        const params = new URLSearchParams({
+            train: val("id_train_number"), from: val("id_source_code"), to: val("id_destination_code"),
+            date: val("id_journey_date"), "class": cls, quota: val("id_quota") || "GN",
+            distance: val("distanceKm"), type: val("trainType"), name: val("id_train_name")
+        });
+        try {
+            const res = await fetch("/railway/api/fare/?" + params, { headers: { Accept: "application/json" } });
+            const data = await res.json();
+            if (me !== fareReq) return;
+            if (!res.ok || !data.success) throw new Error(data.message || "Fare unavailable");
+            const total = data.amount * count;
+            const fmt = n => "₹" + Number(n).toLocaleString("en-IN");
+            fareBody.innerHTML = "";
+            const big = document.createElement("span");
+            big.className = "fare-total"; big.textContent = fmt(total);
+            const badge = document.createElement("span");
+            badge.className = "fare-badge" + (data.source === "railradar" ? " live" : "");
+            badge.textContent = data.source === "railradar" ? "live fare" : "approx.";
+            const line = document.createElement("div");
+            line.textContent = `${fmt(data.amount)} × ${count} passenger${count > 1 ? "s" : ""} (${data.class_name})`;
+            fareBody.append(big, badge, line);
+        } catch (err) {
+            if (me === fareReq) fareBody.textContent = (err.message || "Fare unavailable") + " – please check IRCTC.";
+        }
+    }
+    function scheduleFare() { clearTimeout(fareTimer); fareTimer = setTimeout(updateFare, 300); }
+    ["id_travel_class", "id_quota", "id_total_passengers"].forEach(id => {
+        const node = document.getElementById(id);
+        if (node) { node.addEventListener("change", scheduleFare); node.addEventListener("input", scheduleFare); }
+    });
+    updateFare();
+
+    bookingForm.addEventListener("submit", function () {
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.innerText = "Saving Booking...";
+        }
+    });
+
+});
+</script>
+{% endblock %}

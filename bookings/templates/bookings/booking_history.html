@@ -1,0 +1,63 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <h2>My Booking History</h2>
+
+    {% if bookings %}
+        <div class="row">
+            {% for booking in bookings %}
+                <div class="col-md-6 mb-4">
+                    <div class="card p-3 h-100">
+                        <h5>{{ booking.train_name }}</h5>
+
+                        <p>
+                            Train: {{ booking.train_number }}
+                        </p>
+
+                        <p>
+                            {{ booking.source_name }}
+                            ({{ booking.source_code }})
+                            →
+                            {{ booking.destination_name }}
+                            ({{ booking.destination_code }})
+                        </p>
+
+                        <p>
+                            Journey: {{ booking.journey_date }}
+                        </p>
+
+                        <p>
+                            Class: {{ booking.get_travel_class_display|default:"-" }}
+                            · Passengers: {{ booking.total_passengers }}
+                        </p>
+
+                        <p>
+                            Fare:
+                            {% if booking.total_fare %}
+                                <strong>₹{{ booking.total_fare|floatformat:0 }}</strong> <small>(approx.)</small>
+                            {% else %}
+                                Check on IRCTC
+                            {% endif %}
+                        </p>
+
+                        <p>
+                            Status: {{ booking.get_booking_status_display }}
+                        </p>
+
+                        <a
+                            href="{% url 'bookings:detail' booking.id %}"
+                            class="btn btn-primary"
+                        >
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No booking records found.</p>
+    {% endif %}
+</div>
+{% endblock %}

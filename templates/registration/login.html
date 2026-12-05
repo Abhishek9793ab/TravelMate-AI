@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | TravelMate AI</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #eaf2ff, #f7faff);
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 38px;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(20, 60, 120, .12);
+        }
+        h1 { color: #123c78; margin: 0 0 8px; }
+        .subtitle { color: #68778b; margin-bottom: 28px; }
+        label {
+            display: block;
+            margin: 16px 0 8px;
+            font-weight: 600;
+            color: #24364b;
+        }
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d7e0ed;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #1769d2;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 24px;
+            background: #145fc2;
+            color: white;
+            border: 0;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #0d4c9e; }
+        .error { color: #c62828; margin-top: 12px; }
+        .brand { color: #1769d2; font-weight: bold; margin-bottom: 25px; }
+        .back { display: block; text-align: center; margin-top: 20px; color: #1769d2; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="brand">✦ TravelMate AI</div>
+        <h1>Welcome Back!</h1>
+        <p class="subtitle">Login to continue your journey.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <p class="error">Invalid username or password. Please try again.</p>
+            {% endif %}
+
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username"
+                   autocomplete="username" required>
+
+            <label for="id_password">Password</label>
+            <input type="password" name="password" id="id_password"
+                   autocomplete="current-password" required>
+
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <button type="submit">Login</button>
+        </form>
+        <a class="back" href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">New here? Create an account</a>
+        <a class="back" href="/railway/search/">← Back to Home</a>
+    </div>
+</body>
+</html>

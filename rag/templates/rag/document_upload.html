@@ -1,0 +1,173 @@
+
+{% extends "base.html" %}
+
+{% block title %}Upload Document | TravelMate AI{% endblock %}
+
+{% block content %}
+<style>
+    .upload-container {
+        max-width: 750px;
+        margin: 45px auto;
+        padding: 20px;
+    }
+
+    .upload-heading {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .upload-heading h1 {
+        color: #16345c;
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .upload-heading p {
+        color: #64748b;
+    }
+
+    .upload-card {
+        background: white;
+        padding: 32px;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #183b63;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #1769aa;
+        box-shadow: 0 0 0 3px rgba(23,105,170,0.1);
+    }
+
+    .file-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        padding: 15px;
+        border-radius: 10px;
+        color: #1e40af;
+        font-size: 13px;
+        margin-bottom: 22px;
+        line-height: 1.7;
+    }
+
+    .upload-submit {
+        width: 100%;
+        padding: 14px;
+        background: #1769aa;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .upload-submit:hover {
+        background: #12558c;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 20px;
+        color: #1769aa;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .errorlist {
+        color: #dc2626;
+        font-size: 13px;
+        padding-left: 18px;
+    }
+
+    @media(max-width: 600px) {
+        .upload-container {
+            padding: 12px;
+        }
+
+        .upload-card {
+            padding: 20px;
+        }
+
+        .upload-heading h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+<div class="upload-container">
+
+    <div class="upload-heading">
+        <h1>Upload Your Document</h1>
+        <p>Add your documents to TravelMate AI's knowledge base.</p>
+    </div>
+
+    <div class="upload-card">
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                {{ form.non_field_errors }}
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">
+                    Document Title
+                </label>
+
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.file.id_for_label }}">
+                    Select PDF or TXT File
+                </label>
+
+                {{ form.file }}
+                {{ form.file.errors }}
+            </div>
+
+            <div class="file-info">
+                <strong>Supported formats:</strong> PDF and TXT<br>
+                <strong>Maximum file size:</strong> 10 MB<br>
+                <strong>Processing:</strong> Text extraction, chunking,
+                embeddings and vector storage.
+            </div>
+
+            <button type="submit" class="upload-submit">
+                Upload & Process Document
+            </button>
+
+        </form>
+
+        <a href="{% url 'rag:document_list' %}" class="back-link">
+            ← Back to My Documents
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

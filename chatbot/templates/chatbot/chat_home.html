@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}AI Chat History | TravelMate AI{% endblock %}
+
+{% block content %}
+<style>
+.ch{position:relative;overflow:hidden;border-radius:26px;color:#fff;padding:34px 30px 40px;min-height:560px;background:radial-gradient(ellipse at 10% 100%,#1b4fd8 0,transparent 55%),radial-gradient(ellipse at 90% 0,#1a2f8f 0,transparent 50%),linear-gradient(180deg,#040a2c,#08175e 60%,#0a1d70)}
+.ch *{box-sizing:border-box}
+.ch-stars{position:absolute;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#cfe0ff,transparent),radial-gradient(1.5px 1.5px at 160px 20px,#fff,transparent),radial-gradient(1px 1px at 60px 140px,#fff,transparent);background-size:200px 180px;animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.35}}
+.ch-wrap{position:relative;z-index:2;max-width:900px;margin:0 auto}
+.ch-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.ch-title{display:flex;align-items:center;gap:14px}
+.ch-logo{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;border:3px solid #38bdf8;background:#0b2a8a;box-shadow:0 0 18px #38bdf8;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.ch-title h1{font-size:28px;margin:0}.ch-title h1 b{color:#4aa3ff}
+.ch-title p{margin:3px 0 0;font-size:13px;color:#b8cdf5}
+.ch-new{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:30px;border:2px solid #38bdf8;background:linear-gradient(#2f7bff,#1d4ed8);color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 0 16px #38bdf8aa;transition:.15s}
+.ch-new:hover{transform:translateY(-2px);box-shadow:0 0 24px #38bdf8}
+.ch-card{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;padding:18px 20px;border:1.5px solid #3b82ff;border-radius:18px;background:rgba(10,25,95,.62);backdrop-filter:blur(12px);box-shadow:0 0 18px #2f7bff44,inset 0 0 22px #2f7bff1a;transition:.15s}
+.ch-card:hover{border-color:#6fb0ff;transform:translateY(-2px);box-shadow:0 0 26px #2f7bff88}
+.ch-info{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+.ch-av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;border:2px solid #4aa3ff;background:#0b2a8a}
+.ch-card h3{margin:0 0 5px;font-size:16.5px;overflow-wrap:anywhere}
+.ch-card p{margin:0;font-size:12.5px;color:#b8cdf5}
+.ch-actions{display:flex;gap:10px;align-items:center}
+.ch-open,.ch-del{padding:9px 16px;border-radius:12px;font:600 13px inherit;text-decoration:none;cursor:pointer;transition:.15s}
+.ch-open{border:1.5px solid #3b82ff;background:#0a1f7acc;color:#fff}.ch-open:hover{background:#1d4ed8}
+.ch-del{border:1.5px solid #f87171;background:#5b0f1f88;color:#fecaca}.ch-del:hover{background:#b91c1c;color:#fff}
+.ch-empty{text-align:center;padding:50px 20px;border:2px dashed #3b82ff;border-radius:22px;background:rgba(10,25,95,.5)}
+.ch-empty .big{font-size:64px;display:inline-block;animation:fl 3s ease-in-out infinite}
+.ch-empty h2{margin:10px 0 8px}.ch-empty p{color:#b8cdf5;margin:0 0 22px}
+.ch-feat{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:28px;font-size:13px;font-weight:600;color:#b8cdf5}
+@media(max-width:600px){.ch{padding:22px 14px}.ch-title h1{font-size:23px}.ch-card{align-items:flex-start}.ch-actions{width:100%}}
+@media(prefers-reduced-motion:reduce){.ch-stars,.ch-logo,.ch-empty .big{animation:none}}
+</style>
+
+<div class="ch">
+    <div class="ch-stars"></div>
+
+    <div class="ch-wrap">
+
+        <div class="ch-head">
+            <div class="ch-title">
+                <div class="ch-logo">🚆</div>
+                <div>
+                    <h1>TravelMate <b>AI</b> Chats</h1>
+                    <p>Continue a previous chat or start a new booking.</p>
+                </div>
+            </div>
+
+            <a href="{% url 'chatbot:new_chat' %}" class="ch-new">＋ New Chat</a>
+        </div>
+
+        {% if conversations %}
+
+            {% for conversation in conversations %}
+                <div class="ch-card">
+                    <div class="ch-info">
+                        <div class="ch-av">🤖</div>
+                        <div>
+                            <h3>{{ conversation.title }}</h3>
+                            <p>Last updated: {{ conversation.updated_at|date:"d M Y, h:i A" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="ch-actions">
+                        <a href="{% url 'chatbot:chat_detail' conversation.conversation_id %}" class="ch-open">Open Chat</a>
+
+                        <form
+                            method="POST"
+                            action="{% url 'chatbot:delete_conversation' conversation.conversation_id %}"
+                            onsubmit="return confirm('Delete this conversation permanently?');"
+                        >
+                            {% csrf_token %}
+                            <button type="submit" class="ch-del">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+
+        {% else %}
+
+            <div class="ch-empty">
+                <div class="big">🤖</div>
+                <h2>No Conversations Yet</h2>
+                <p>Start your first chat: book a train, check fares or ask your documents.</p>
+                <a href="{% url 'chatbot:new_chat' %}" class="ch-new">Start Your First Chat</a>
+            </div>
+
+        {% endif %}
+
+        <div class="ch-feat">
+            <span>🛡️ Secure Booking</span>
+            <span>⚡ Fast Search</span>
+            <span>🎧 24/7 Support</span>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | TravelMate AI</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center;
+            justify-content: center; padding: 20px; font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eaf2ff, #f7faff);
+        }
+        .login-card {
+            width: 100%; max-width: 460px; background: white; padding: 38px;
+            border-radius: 18px; box-shadow: 0 12px 40px rgba(20, 60, 120, .12);
+        }
+        h1 { color: #123c78; margin: 0 0 8px; }
+        .subtitle { color: #68778b; margin-bottom: 20px; }
+        .brand { color: #1769d2; font-weight: bold; margin-bottom: 25px; }
+        label { display: block; margin: 16px 0 8px; font-weight: 600; color: #24364b; }
+        input {
+            width: 100%; padding: 13px; border: 1px solid #d7e0ed;
+            border-radius: 9px; font-size: 15px;
+        }
+        input:focus { outline: none; border-color: #1769d2; }
+        button {
+            width: 100%; padding: 14px; margin-top: 24px; background: #145fc2;
+            color: white; border: 0; border-radius: 9px; font-size: 16px;
+            font-weight: 600; cursor: pointer;
+        }
+        button:hover { background: #0d4c9e; }
+        .errorlist { color: #c62828; list-style: none; padding: 0; margin: 6px 0 0; font-size: 13px; }
+        .help { color: #68778b; font-size: 12px; margin-top: 4px; display: block; }
+        .back { display: block; text-align: center; margin-top: 20px; color: #1769d2; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="brand">✦ TravelMate AI</div>
+        <h1>Create your account</h1>
+        <p class="subtitle">Sign up to save bookings and use the AI assistant.</p>
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+                {% if field.help_text %}<span class="help">{{ field.help_text|safe }}</span>{% endif %}
+            {% endfor %}
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <a class="back" href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Already have an account? Login</a>
+        <a class="back" href="/railway/search/">← Back to Home</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Documents | TravelMate AI{% endblock %}
+
+{% block content %}
+<style>
+    .rag-container {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .rag-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+
+    .rag-header h1 {
+        font-size: 30px;
+        color: #16345c;
+        margin-bottom: 6px;
+    }
+
+    .rag-header p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .upload-btn {
+        background: #1769aa;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .document-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    }
+
+    .document-info h3 {
+        margin: 0 0 8px;
+        color: #183b63;
+        font-size: 18px;
+    }
+
+    .document-info p {
+        margin: 4px 0;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .COMPLETED {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .PROCESSING {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .FAILED {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .UPLOADED {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .document-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .view-btn, .delete-btn {
+        padding: 9px 13px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+
+    .view-btn {
+        background: #eaf3ff;
+        color: #1769aa;
+    }
+
+    .delete-btn {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px dashed #cbd5e1;
+        border-radius: 15px;
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .empty-state h2 {
+        color: #183b63;
+    }
+
+    .empty-state p {
+        color: #64748b;
+    }
+
+    @media(max-width: 600px) {
+        .rag-container {
+            padding: 12px;
+        }
+
+        .rag-header h1 {
+            font-size: 24px;
+        }
+
+        .document-card {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="rag-container">
+
+    <div class="rag-header">
+        <div>
+            <h1>My Knowledge Base</h1>
+            <p>Upload and manage your documents for AI-powered conversations.</p>
+        </div>
+
+        <a href="{% url 'rag:document_upload' %}" class="upload-btn">
+            + Upload Document
+        </a>
+    </div>
+
+    {% if documents %}
+        {% for document in documents %}
+
+            <div class="document-card">
+
+                <div class="document-info">
+                    <h3>{{ document.title }}</h3>
+
+                    <p>
+                        {{ document.file_type|upper }}
+                        &nbsp; | &nbsp;
+                        {{ document.total_chunks }} chunks
+                    </p>
+
+                    <p>
+                        Uploaded:
+                        {{ document.created_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                    <span class="status {{ document.processing_status }}">
+                        {{ document.get_processing_status_display }}
+                    </span>
+                </div>
+
+                <div class="document-actions">
+
+                    <a
+                        href="{% url 'rag:document_detail' document.document_id %}"
+                        class="view-btn"
+                    >
+                        View
+                    </a>
+
+                    <form
+                        method="POST"
+                        action="{% url 'rag:document_delete' document.document_id %}"
+                        onsubmit="return confirm('Are you sure you want to delete this document?');"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <h2>No Documents Yet</h2>
+            <p>Upload your first PDF or TXT file to build your AI knowledge base.</p>
+
+            <a href="{% url 'rag:document_upload' %}" class="upload-btn">
+                Upload Your First Document
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

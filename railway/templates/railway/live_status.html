@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Train Status | TravelMate AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f7fc;
+    color: #183653;
+}
+
+nav {
+    background: #0756a5;
+    color: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+.container {
+    max-width: 1050px;
+    width: 92%;
+    margin: 38px auto;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.hero h1 {
+    font-size: 32px;
+    color: #0756a5;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    color: #64758b;
+    line-height: 1.6;
+}
+
+.panel, .card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 25px #1836530d;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.search {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+input {
+    flex: 1;
+    min-width: 180px;
+    padding: 14px;
+    border: 1px solid #ccd8e8;
+    border-radius: 9px;
+    font-size: 16px;
+    color: #183653;
+}
+
+input:focus {
+    outline: none;
+    border-color: #0871c7;
+    box-shadow: 0 0 0 3px #0871c71a;
+}
+
+button {
+    background: #0864b5;
+    color: white;
+    border: 0;
+    border-radius: 9px;
+    padding: 14px 23px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: #064d91;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.message {
+    padding: 14px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    display: none;
+    line-height: 1.6;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #9b2525;
+}
+
+.message.info {
+    display: block;
+    background: #eaf4ff;
+    color: #0756a5;
+}
+
+.message.warning {
+    display: block;
+    background: #fff7df;
+    color: #765400;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e6edf5;
+    padding-bottom: 18px;
+}
+
+.top h2 {
+    color: #0756a5;
+    margin-bottom: 7px;
+}
+
+.pill {
+    background: #e8f3ff;
+    color: #0756a5;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.pill.live {
+    background: #e4f5e9;
+    color: #187443;
+}
+
+.pill.scheduled {
+    background: #fff3d9;
+    color: #765400;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 13px;
+    margin-top: 20px;
+}
+
+.stat {
+    padding: 17px;
+    background: #f3f8fe;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.stat small {
+    display: block;
+    color: #718198;
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+.stat strong {
+    font-size: 19px;
+    color: #0756a5;
+    overflow-wrap: anywhere;
+}
+
+.section-title {
+    margin: 25px 0 16px;
+    color: #164c83;
+}
+
+.location {
+    background: #f3f8fe;
+    padding: 17px;
+    border-radius: 10px;
+    margin-top: 15px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.location strong {
+    color: #0756a5;
+}
+
+.timeline {
+    margin-left: 10px;
+}
+
+.stop {
+    display: grid;
+    grid-template-columns: 25px 1fr;
+    gap: 12px;
+    position: relative;
+    padding-bottom: 17px;
+}
+
+.stop:not(:last-child):before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 15px;
+    bottom: 0;
+    width: 2px;
+    background: #c6dff5;
+}
+
+.dot {
+    width: 16px;
+    height: 16px;
+    border: 4px solid #0871c7;
+    border-radius: 50%;
+    background: white;
+    z-index: 1;
+}
+
+.stopbox {
+    background: #f6f9fd;
+    padding: 13px 15px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.stopname {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.muted {
+    font-size: 13px;
+    color: #718198;
+    margin-top: 5px;
+}
+
+.stopstatus {
+    text-align: right;
+    font-size: 13px;
+    color: #0756a5;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.stop.current .dot {
+    background: #0871c7;
+    border-color: #b9dcfa;
+}
+
+.stop.current .stopbox {
+    background: #eaf4ff;
+    border: 1px solid #75b8ed;
+}
+
+.stop.completed .dot {
+    background: #198754;
+    border-color: #198754;
+}
+
+.stop.completed .stopbox {
+    background: #f0f8f3;
+}
+
+.tag {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #e8f3ff;
+    color: #0756a5;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.tag.done {
+    background: #e4f5e9;
+    color: #187443;
+}
+
+.tag.current {
+    background: #d5eaff;
+    color: #0756a5;
+}
+
+.footer {
+    text-align: center;
+    color: #718198;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 28px 0;
+}
+
+.empty {
+    padding: 18px;
+    color: #718198;
+    background: #f6f9fd;
+    border-radius: 9px;
+    line-height: 1.6;
+}
+
+@media(max-width: 650px) {
+    .container {
+        margin-top: 25px;
+    }
+
+    .hero h1 {
+        font-size: 26px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .search {
+        flex-direction: column;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    .stopbox {
+        display: block;
+    }
+
+    .stopstatus {
+        text-align: left;
+        margin-top: 8px;
+    }
+
+    .panel, .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <strong>TravelMate AI</strong>
+    <a href="/railway/search/">Train Search</a>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <h1>Live Train Running Status</h1>
+        <p>Check train location, running information and upcoming stations.</p>
+    </section>
+
+    <section class="panel">
+
+        <label for="number">Train Number</label>
+
+        <div class="search">
+            <input
+                id="number"
+                type="text"
+                maxlength="5"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="Enter 5-digit train number"
+            >
+
+            <button id="searchBtn" type="button">
+                Check Live Status
+            </button>
+        </div>
+
+        <div style="margin-top:16px">
+            <label for="journeyDate">Journey Date (optional)</label>
+            <input
+                id="journeyDate"
+                type="date"
+                style="width:100%"
+            >
+        </div>
+
+    </section>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <section id="result"></section>
+
+    <p class="footer">
+        Data powered by RailRadar. Live tracking availability depends on
+        the provider. Always verify important journey information before travel.
+    </p>
+
+</main>
+
+<script>
+"use strict";
+
+const numberInput = document.getElementById("number");
+const dateInput = document.getElementById("journeyDate");
+const button = document.getElementById("searchBtn");
+const message = document.getElementById("message");
+const result = document.getElementById("result");
+
+function el(parent, tag, cls, value) {
+    const node = document.createElement(tag);
+
+    if (cls) {
+        node.className = cls;
+    }
+
+    if (value !== undefined && value !== null) {
+        node.textContent = String(value);
+    }
+
+    parent.appendChild(node);
+    return node;
+}
+
+function showMessage(value, type = "info") {
+    message.textContent = value;
+    message.className = "message " + type;
+}
+
+function displayValue(value, suffix = "") {
+    if (value === null || value === undefined || value === "") {
+        return "Not available";
+    }
+
+    return String(value) + suffix;
+}
+
+function stat(parent, label, value) {
+    const box = el(parent, "div", "stat");
+
+    el(box, "small", "", label);
+    el(box, "strong", "", value);
+}
+
+function formatStatus(value) {
+    return String(value || "unknown")
+        .replaceAll("_", " ")
+        .toUpperCase();
+}
+
+function render(data) {
+
+    result.replaceChildren();
+
+    const train = data.train || {};
+    const current = data.current_location || {};
+    const previous = data.previous_halt || {};
+    const next = data.next_halt || {};
+
+    const route = Array.isArray(data.route)
+        ? data.route
+        : [];
+
+    // Only trust live-specific values when the provider confirms live data.
+    const isLive = data.is_live === true;
+
+    const currentCode = isLive
+        ? String(current.station_code || "").toUpperCase()
+        : "";
+
+    const card = el(result, "div", "card");
+
+    // Train header
+    const top = el(card, "div", "top");
+    const title = el(top, "div");
+
+    el(title, "h2", "", train.name || "Train");
+
+    el(
+        title,
+        "div",
+        "muted",
+        "Train No. " + (train.number || "Not available")
+    );
+
+    const statusLabel = isLive
+        ? "LIVE DATA CONFIRMED"
+        : "SCHEDULED / NOT LIVE";
+
+    el(
+        top,
+        "span",
+        isLive ? "pill live" : "pill scheduled",
+        statusLabel
+    );
+
+    // Main statistics
+    const stats = el(card, "div", "stats");
+
+    stat(
+        stats,
+        isLive ? "CURRENT DELAY" : "LIVE DELAY",
+        isLive
+            ? displayValue(data.delay_minutes, " minutes")
+            : "Live data unavailable"
+    );
+
+    stat(
+        stats,
+        isLive ? "CURRENT STATION" : "LIVE STATION",
+        isLive
+            ? displayValue(current.station_code)
+            : "Live location unavailable"
+    );
+
+    stat(
+        stats,
+        isLive ? "CURRENT SPEED" : "LIVE SPEED",
+        isLive
+            ? displayValue(current.speed, " km/h")
+            : "Live data unavailable"
+    );
+
+    // Running information
+    const location = el(card, "div", "location");
+
+    el(location, "strong", "", "Train Information");
+
+    if (isLive) {
+
+        el(
+            location,
+            "div",
+            "",
+            "Previous halt: " +
+            (previous.name || previous.code || "Not available")
+        );
+
+        el(
+            location,
+            "div",
+            "",
+            "Next halt: " +
+            (next.name || next.code || "Not available")
+        );
+
+        el(
+            location,
+            "div",
+            "",
+            "Distance to next halt: " +
+            displayValue(next.distance, " km")
+        );
+
+    } else {
+
+        el(
+            location,
+            "div",
+            "",
+            "Live train position is not confirmed by the provider."
+        );
+
+        el(
+            location,
+            "div",
+            "",
+            "The route below represents timetable information, not confirmed train movement."
+        );
+    }
+
+    el(
+        location,
+        "div",
+        "",
+        "Journey date: " + displayValue(data.journey_date)
+    );
+
+    el(
+        location,
+        "div",
+        "",
+        "Last updated: " + displayValue(data.last_updated)
+    );
+
+    el(
+        location,
+        "div",
+        "",
+        "Tracking mode: " + displayValue(data.tracking_mode)
+    );
+
+    el(
+        location,
+        "div",
+        "",
+        "Provider live confirmation: " +
+        (isLive ? "Confirmed" : "Not confirmed")
+    );
+
+    // Route timeline
+    el(card, "h3", "section-title", "Train Route Timeline");
+
+    const timeline = el(card, "div", "timeline");
+
+    if (!route.length) {
+
+        el(
+            timeline,
+            "p",
+            "empty",
+            "No route information is currently available from the provider."
+        );
+
+    } else {
+
+        let currentFound = false;
+
+        route.forEach(stop => {
+
+            const stopCode = String(
+                stop.station_code || ""
+            ).toUpperCase();
+
+            // Never mark a station current without live confirmation.
+            const isCurrent = isLive &&
+                currentCode &&
+                stopCode === currentCode;
+
+            if (isCurrent) {
+                currentFound = true;
+            }
+
+            const statusText = String(
+                stop.status || "scheduled"
+            ).toLowerCase();
+
+            // Do not mark timetable stops completed unless live data is confirmed.
+            const completedStatuses = [
+                "completed",
+                "departed",
+                "passed"
+            ];
+
+            const isCompleted = isLive &&
+                completedStatuses.includes(statusText);
+
+            let rowClass = "stop";
+
+            if (isCurrent) {
+                rowClass = "stop current";
+            } else if (isCompleted) {
+                rowClass = "stop completed";
+            }
+
+            const row = el(timeline, "div", rowClass);
+
+            el(row, "div", "dot");
+
+            const box = el(row, "div", "stopbox");
+            const left = el(box, "div");
+
+            const stationName =
+                stop.station_name || "Unknown Station";
+
+            const stationCode = stop.station_code
+                ? " (" + stop.station_code + ")"
+                : "";
+
+            el(
+                left,
+                "div",
+                "stopname",
+                stationName + stationCode
+            );
+
+            let stopDistance = "";
+
+            if (
+                stop.distance !== null &&
+                stop.distance !== undefined &&
+                stop.distance !== ""
+            ) {
+                stopDistance = " · " + stop.distance + " km";
+            }
+
+            el(
+                left,
+                "div",
+                "muted",
+                "Stop " + displayValue(stop.sequence) + stopDistance
+            );
+
+            if (isCurrent) {
+
+                el(left, "span", "tag current", "CURRENT LOCATION");
+
+            } else if (isCompleted) {
+
+                el(left, "span", "tag done", "COMPLETED");
+
+            } else if (isLive) {
+
+                el(left, "span", "tag", "UPCOMING");
+
+            } else {
+
+                el(left, "span", "tag", "SCHEDULED");
+            }
+
+            const right = el(box, "div", "stopstatus");
+
+            el(
+                right,
+                "div",
+                "",
+                "Status: " + formatStatus(stop.status)
+            );
+
+            el(
+                right,
+                "div",
+                "",
+                "Scheduled arrival: " +
+                displayValue(stop.scheduled_arrival)
+            );
+
+            el(
+                right,
+                "div",
+                "",
+                "Actual arrival: " +
+                (isLive
+                    ? displayValue(stop.actual_arrival)
+                    : "Live data unavailable")
+            );
+
+            el(
+                right,
+                "div",
+                "",
+                "Scheduled departure: " +
+                displayValue(stop.scheduled_departure)
+            );
+
+            el(
+                right,
+                "div",
+                "",
+                "Actual departure: " +
+                (isLive
+                    ? displayValue(stop.actual_departure)
+                    : "Live data unavailable")
+            );
+
+            if (
+                isLive &&
+                stop.delay_arrival !== null &&
+                stop.delay_arrival !== undefined
+            ) {
+                el(
+                    right,
+                    "div",
+                    "",
+                    "Arrival delay: " + stop.delay_arrival + " min"
+                );
+            }
+
+            if (stop.platform) {
+                el(
+                    right,
+                    "div",
+                    "",
+                    "Platform: " + stop.platform
+                );
+            }
+        });
+
+        if (isLive && currentCode && !currentFound) {
+
+            el(
+                timeline,
+                "p",
+                "empty",
+                "The reported current station " +
+                currentCode +
+                " was not found in the returned route."
+            );
+        }
+    }
+
+    // Provider status message
+    if (isLive) {
+
+        showMessage(
+            "The provider confirms live tracking. Source: " +
+            (data.source || "RailRadar") +
+            (data.cached ? " · Cached result." : ""),
+            "info"
+        );
+
+    } else {
+
+        showMessage(
+            "The provider has not confirmed live tracking. " +
+            "Only timetable information is being displayed. " +
+            "Source: " + (data.source || "RailRadar") +
+            (data.cached ? " · Cached result." : ""),
+            "warning"
+        );
+    }
+}
+
+async function searchLiveStatus() {
+
+    const number = numberInput.value.trim();
+    const journeyDate = dateInput.value;
+
+    if (!/^\d{5}$/.test(number)) {
+
+        result.replaceChildren();
+
+        showMessage(
+            "Please enter a valid 5-digit train number.",
+            "error"
+        );
+
+        numberInput.focus();
+        return;
+    }
+
+    if (journeyDate && !/^\d{4}-\d{2}-\d{2}$/.test(journeyDate)) {
+
+        showMessage(
+            "Please select a valid journey date.",
+            "error"
+        );
+
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Fetching...";
+
+    result.replaceChildren();
+
+    showMessage(
+        "Fetching train information. Please wait...",
+        "info"
+    );
+
+    const params = new URLSearchParams({ number });
+
+    if (journeyDate) {
+        params.set("date", journeyDate);
+    }
+
+    try {
+
+        const response = await fetch(
+            "/railway/api/live-status/?" + params.toString(),
+            {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error(
+                "The server returned an invalid response. Please try again."
+            );
+        }
+
+        if (!response.ok || !data || data.success !== true) {
+
+            throw new Error(
+                data.message ||
+                data.error ||
+                "Unable to fetch train information."
+            );
+        }
+
+        render(data);
+
+    } catch (error) {
+
+        result.replaceChildren();
+
+        showMessage(
+            error.message ||
+            "Network error. Please check your connection and try again.",
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Check Live Status";
+    }
+}
+
+button.addEventListener("click", searchLiveStatus);
+
+numberInput.addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+        searchLiveStatus();
+    }
+});
+
+numberInput.addEventListener("input", () => {
+
+    numberInput.value = numberInput.value.replace(/\D/g, "");
+});
+
+</script>
+
+</body>
+</html>

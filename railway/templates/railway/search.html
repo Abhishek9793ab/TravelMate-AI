@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate AI | Indian Railways</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#0756b8;--deep:#073b86;--text:#142b4d;--muted:#71819a;--green:#16804a;--red:#b42332}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Arial,sans-serif;background:#f5f8fd;color:var(--text);min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+:focus-visible{outline:3px solid #3489e8;outline-offset:2px}
+
+.advisory{background:#eaf3ff;color:#244c7d;padding:9px 5%;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.navbar{background:linear-gradient(100deg,#0756b8,#073d8d);color:#fff;min-height:66px;padding:12px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;box-shadow:0 4px 18px #073b8620;position:sticky;top:0;z-index:50}
+.brand{font-size:23px;font-weight:800;white-space:nowrap}
+.brand span{color:#bfe4ff}
+.nav-links{display:flex;align-items:center;gap:20px;font-size:11px;font-weight:700;flex-wrap:wrap}
+.nav-links a{opacity:.92;transition:.2s}
+.nav-links a:hover{opacity:1;color:#c9e7ff}
+.login-btn{border-radius:30px;background:#fff;color:var(--deep);padding:10px 23px;font-size:12px;font-weight:800}
+
+.hero{min-height:360px;position:relative;overflow:hidden;display:flex;align-items:center;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.97) 35%,rgba(255,255,255,.62) 59%,rgba(255,255,255,.08) 100%),linear-gradient(120deg,#f8fbff,#dcecff)}
+.hero-content{position:relative;z-index:2;width:90%;max-width:1250px;margin:auto;padding:65px 0 105px}
+.hero-label{color:var(--blue);font-weight:800;font-size:11px;letter-spacing:2px;margin-bottom:17px}
+.hero h1{font-size:clamp(35px,5vw,58px);line-height:1.13;letter-spacing:-1.8px;color:#122b50;max-width:550px}
+.hero h1 span{color:#1472ce}
+.hero p{margin-top:17px;color:#687991;font-size:15px;line-height:1.7;max-width:440px}
+.hero-train{position:absolute;right:0;bottom:0;width:63%;height:100%;object-fit:cover;object-position:center 54%;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%);mask-image:linear-gradient(90deg,transparent 0%,#000 32%)}
+
+.booking-wrapper{position:relative;z-index:4;width:90%;max-width:1250px;margin:-90px auto 0}
+.booking-panel{background:rgba(255,255,255,.97);border:1px solid #e3ebf5;border-radius:19px;padding:25px;box-shadow:0 14px 45px rgba(29,66,113,.13)}
+.panel-heading{margin-bottom:22px}
+.panel-heading h2{font-size:20px;color:#17365f}
+.panel-heading p{font-size:12px;color:var(--muted);margin-top:5px}
+.booking-grid{display:grid;grid-template-columns:1.15fr auto 1.15fr 1fr .95fr;gap:13px;align-items:stretch}
+.field{min-width:0;position:relative;background:#fff;border:1px solid #dce5f0;border-radius:11px;padding:13px 14px;transition:.2s}
+.field:focus-within{border-color:#3489e8;box-shadow:0 0 0 3px #3489e815}
+.field label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:7px}
+.field input,.field select{border:none;outline:none;background:transparent;color:#18375f;font-size:14px;font-weight:650;width:100%;min-width:0}
+.field input::placeholder{color:#98a7bb;font-weight:400}
+.swap-btn{align-self:center;width:38px;height:38px;border-radius:50%;border:1px solid #dce5f0;background:#f7faff;color:var(--blue);font-size:17px;transition:.2s}
+.swap-btn:hover{background:#e4f0ff;transform:rotate(180deg)}
+
+.suggestions{display:none;position:absolute;z-index:20;top:calc(100% + 7px);left:0;right:0;background:#fff;border:1px solid #dce6f3;border-radius:10px;max-height:250px;overflow-y:auto;box-shadow:0 12px 30px #1d426b20}
+.suggestion{padding:12px;border-bottom:1px solid #edf1f6;cursor:pointer;color:#19395f;font-size:12px}
+.suggestion:hover,.suggestion.active{background:#edf5ff}
+.station-code{color:#1472ce;font-weight:800}
+
+.booking-actions{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:13px;margin-top:14px}
+.search-btn{background:linear-gradient(100deg,#0756b8,#0875dc);color:#fff;border:none;border-radius:12px;padding:16px;font-size:14px;font-weight:800;box-shadow:0 7px 18px #0756b82b;transition:.25s}
+.search-btn:hover{background:#064694;transform:translateY(-2px)}
+.search-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.quick-btn{display:flex;align-items:center;gap:12px;background:#f7faff;border:1px solid #e2eaf5;border-radius:12px;padding:12px 15px;color:#19395f}
+.quick-btn:hover{border-color:#8dbce9;background:#edf5ff}
+.quick-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#e4f0ff;color:var(--blue);font-size:17px}
+.quick-btn strong{display:block;font-size:12px}
+.quick-btn small{display:block;margin-top:4px;font-size:10px;color:#8190a5}
+
+.notice{display:none;margin-top:15px;padding:13px;border-radius:9px;background:#edf5ff;color:#24558b;font-size:12px;line-height:1.6}
+.notice.error{background:#fff0f0;color:var(--red)}
+.notice.success{background:#edf9f1;color:var(--green)}
+
+.route-section{display:none;width:90%;max-width:1250px;margin:28px auto 0;scroll-margin-top:90px}
+.route-panel,.directory-card{background:#fff;border:1px solid #e3ebf5;border-radius:16px;padding:24px;box-shadow:0 7px 24px #1c426b08}
+.route-heading{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.route-heading h2,.directory-heading h2{color:#17365f;font-size:20px}
+.route-heading p,.directory-heading p{margin-top:6px;color:#8190a5;font-size:12px}
+.route-badge{background:#eaf3ff;color:var(--blue);padding:7px 12px;border-radius:20px;font-size:11px;font-weight:800}
+.route-summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px}
+.summary-chip{background:#f5f8fd;border:1px solid #e5edf7;padding:9px 12px;border-radius:9px;color:#536b89;font-size:11px}
+.route-card{border:1px solid #e2eaf5;border-radius:13px;padding:17px;margin-top:12px;background:#fbfdff;transition:.2s}
+.route-card:hover{border-color:#9fc5ec;box-shadow:0 7px 20px #1c426b0c}
+.route-card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.route-train-name{color:#18375f;font-size:15px;font-weight:800}
+.route-train-number{margin-top:5px;color:#1472ce;font-size:12px;font-weight:700}
+.route-train-type{color:var(--muted);font-size:11px;text-align:right}
+.route-timing{display:grid;grid-template-columns:1fr auto 1fr;gap:15px;align-items:center;margin-top:19px;padding:15px 0;border-top:1px solid #eaf0f7;border-bottom:1px solid #eaf0f7}
+.time-block:last-child{text-align:right}
+.time-value{color:#17365f;font-size:20px;font-weight:800}
+.time-label{color:#8190a5;font-size:10px;margin-top:5px}
+.journey-duration{text-align:center;color:var(--muted);font-size:11px;min-width:100px}
+.journey-line{height:2px;background:#c9ddf4;margin:9px 0;position:relative}
+.journey-line::after{content:"●";position:absolute;right:0;top:-8px;color:#1472ce;font-size:13px}
+.route-meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:13px;color:var(--muted);font-size:11px}
+.live-status{color:var(--green);font-weight:700}
+.fare-box{margin-top:14px;padding:13px 14px;border-radius:11px;background:#f3f8ff;border:1px solid #dfeaf8}
+.fare-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:#17365f;font-size:12px;font-weight:800;margin-bottom:10px}
+.fare-title small{color:var(--muted);font-weight:600;font-size:10px}
+.fare-chips{display:flex;flex-wrap:wrap;gap:9px}
+.fare-chip{border:1px solid #cfe0f5;background:#fff;border-radius:10px;padding:8px 13px;min-width:92px;text-align:left;color:#17365f;transition:.2s}
+.fare-chip:hover{border-color:#1472ce;box-shadow:0 4px 12px #1c426b14;transform:translateY(-1px)}
+.fare-chip.loading{opacity:.6;cursor:wait}
+.fare-chip .fc-class{display:block;font-size:10px;color:var(--muted);font-weight:700}
+.fare-chip .fc-price{display:block;font-size:16px;font-weight:800;margin-top:2px}
+.fare-chip .fc-tag{display:block;font-size:9px;margin-top:2px;color:#8190a5}
+.fare-chip.live{border-color:#8fd3ab;background:#f1fbf5}
+.fare-chip.live .fc-tag{color:var(--green);font-weight:700}
+.card-actions{display:flex;justify-content:flex-end;margin-top:14px}
+.book-btn{background:linear-gradient(100deg,#0756b8,#0875dc);color:#fff;border-radius:10px;padding:10px 20px;font-size:12px;font-weight:800;display:inline-block}
+.book-btn:hover{background:#064694}
+.loading-state,.empty-state{padding:28px 15px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+
+.directory{width:90%;max-width:1250px;margin:35px auto 0;scroll-margin-top:90px}
+.train-search-row{display:flex;gap:12px;margin-top:18px}
+.train-search-row input{flex:1;min-width:0;border:1px solid #dce5f0;border-radius:10px;padding:14px;outline:none;color:#19395f}
+.train-search-row input:focus{border-color:#3489e8}
+.train-search-row button{border:none;border-radius:10px;padding:0 25px;background:var(--blue);color:#fff;font-weight:700}
+.train-results{margin-top:15px}
+.train-card{display:flex;justify-content:space-between;gap:15px;align-items:center;background:#f8fbff;border:1px solid #e5edf7;border-radius:11px;padding:15px;margin-top:10px}
+.train-name{font-size:14px;font-weight:700;color:#18375f}
+.train-number{font-size:12px;color:#1472ce;margin-top:6px}
+.train-type{font-size:11px;color:#75869d}
+.message{color:#7b8ca3;font-size:13px;padding:14px 0}
+.count{color:#1472ce;font-size:12px;font-weight:700;margin-bottom:10px}
+
+.section-heading{width:90%;max-width:1250px;margin:35px auto 15px;color:#17365f;font-size:21px;scroll-margin-top:90px}
+.features{width:90%;max-width:1250px;margin:0 auto 50px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feature{background:#fff;border:1px solid #e5edf7;border-radius:14px;padding:20px;display:flex;align-items:center;gap:14px;transition:.25s}
+.feature:hover{transform:translateY(-3px);box-shadow:0 10px 25px #1c426b12;border-color:#a9cbed}
+.feature-icon{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:12px;background:#eaf3ff;color:var(--blue);font-size:20px}
+.feature strong{font-size:13px;color:#19395f}
+.feature small{display:block;font-size:11px;color:#8795a8;margin-top:5px}
+
+footer{background:#0b2d5c;color:#d5e6fa;text-align:center;padding:23px;font-size:11px;line-height:1.7}
+footer a{text-decoration:underline}
+
+@media(max-width:1000px){
+.nav-links{gap:13px}
+.booking-grid{grid-template-columns:1fr 1fr}
+.swap-btn{display:none}
+.hero-train{width:75%;opacity:.55}
+}
+@media(max-width:650px){
+.navbar{position:static}
+.nav-links{width:100%;overflow-x:auto;flex-wrap:nowrap;padding:7px 0}
+.nav-links a{white-space:nowrap}
+.hero{min-height:330px}
+.hero-content{padding:45px 0 110px}
+.hero-train{width:100%;opacity:.28}
+.booking-wrapper{margin-top:-70px}
+.booking-panel{padding:18px}
+.booking-grid,.booking-actions,.features{grid-template-columns:1fr}
+.route-panel,.directory-card{padding:18px}
+.train-search-row{flex-direction:column}
+.train-search-row button{padding:14px}
+.train-card{align-items:flex-start;flex-direction:column}
+.route-timing{gap:8px}
+.time-value{font-size:17px}
+.journey-duration{min-width:75px;font-size:10px}
+.login-btn{padding:8px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="advisory">
+  <span>ⓘ TravelMate Advisory: Check the latest train information before starting your journey.</span>
+  <span>TRAVELMATE AI · INDIA</span>
+</div>
+
+<nav class="navbar">
+  <a href="/" class="brand">🚆 TravelMate <span>AI</span></a>
+  <div class="nav-links">
+    <a href="/">HOME</a>
+    <a href="#booking">STATIONS</a>
+    <a href="#routeResults">ROUTE SEARCH</a>
+    <a href="#directory">TRAINS</a>
+    <a href="/railway/live-status/">LIVE STATUS</a>
+    <a href="/railway/pnr-status/">PNR STATUS</a>
+    <a href="/chatbot/">AI CHATBOT</a>
+    <a href="#features">MORE SERVICES</a>
+  </div>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'logout' %}" style="display:flex;align-items:center;gap:10px">
+    {% csrf_token %}
+    <a href="/bookings/history/" style="font-size:11px;font-weight:700">Hi, {{ user.first_name|default:user.username }}</a>
+    <button type="submit" class="login-btn" style="border:0">LOGOUT</button>
+  </form>
+  {% else %}
+  <div style="display:flex;gap:10px;align-items:center">
+    <a href="/accounts/signup/" style="font-size:11px;font-weight:700">SIGN UP</a>
+    <a href="/accounts/login/" class="login-btn">LOGIN</a>
+  </div>
+{% endif %}
+</nav>
+
+<section class="hero">
+  <img class="hero-train" src="https://commons.wikimedia.org/wiki/Special:FilePath/Vande_Bharat_train.jpg?width=1600" alt="Vande Bharat Express train" onerror="this.style.display='none'">
+  <div class="hero-content">
+    <div class="hero-label">WELCOME TO TRAVELMATE AI</div>
+    <h1>Your journey,<br><span>made smarter.</span></h1>
+    <p>Discover trains, explore destinations and make your railway journey simpler with TravelMate AI.</p>
+  </div>
+</section>
+
+<main>
+<section class="booking-wrapper" id="booking">
+  <div class="booking-panel">
+    <div class="panel-heading">
+      <h2>Plan Your Journey</h2>
+      <p>Enter your journey details to find trains.</p>
+    </div>
+
+    <div class="booking-grid">
+      <div class="field">
+        <label for="fromStation">FROM STATION</label>
+        <input id="fromStation" type="text" placeholder="Select source" autocomplete="off">
+        <div class="suggestions" id="fromSuggestions"></div>
+      </div>
+      <button type="button" class="swap-btn" id="swapBtn" aria-label="Swap stations" title="Swap stations">⇄</button>
+      <div class="field">
+        <label for="toStation">TO STATION</label>
+        <input id="toStation" type="text" placeholder="Select destination" autocomplete="off">
+        <div class="suggestions" id="toSuggestions"></div>
+      </div>
+      <div class="field">
+        <label for="journeyDate">JOURNEY DATE</label>
+        <input id="journeyDate" type="date">
+      </div>
+      <div class="field">
+        <label for="quota">QUOTA</label>
+        <select id="quota">
+          <option value="GENERAL">General</option>
+          <option value="TATKAL">Tatkal</option>
+          <option value="PREMIUM_TATKAL">Premium Tatkal</option>
+          <option value="LADIES">Ladies</option>
+          <option value="SENIOR">Senior Citizen</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="booking-actions">
+      <div class="field">
+        <label for="concession">CONCESSION</label>
+        <select id="concession">
+          <option value="none">No concession</option>
+          <option value="student">Student (subject to eligibility)</option>
+          <option value="other">Other eligible concession</option>
+        </select>
+      </div>
+      <a href="/railway/pnr-status/" class="quick-btn">
+        <span class="quick-icon">▣</span>
+        <span><strong>Check PNR Status</strong><small>Check your ticket status</small></span>
+      </a>
+      <button type="button" class="search-btn" id="routeSearchButton">🔍 &nbsp; Search Trains</button>
+    </div>
+
+    <div class="notice" id="notice" role="status"></div>
+  </div>
+</section>
+
+<section class="route-section" id="routeResults">
+  <div class="route-panel">
+    <div class="route-heading">
+      <div>
+        <h2>Available Trains on Your Route</h2>
+        <p id="routeDescription">Train timetable results will appear here.</p>
+      </div>
+      <span class="route-badge">RAILRADAR DATA</span>
+    </div>
+    <div class="route-summary" id="routeSummary"></div>
+    <div id="routeTrainResults">
+      <div class="empty-state">Select your stations and search to see route trains.</div>
+    </div>
+  </div>
+</section>
+
+<section class="directory" id="directory">
+  <div class="directory-card">
+    <div class="directory-heading">
+      <h2>Explore Train Directory</h2>
+      <p>Find trains using their name or train number.</p>
+    </div>
+    <div class="train-search-row">
+      <input type="text" id="trainQuery" placeholder="Enter train number or name e.g. 12952 or Rajdhani" autocomplete="off" aria-label="Train number or name">
+      <button type="button" id="trainSearchBtn">Search Trains</button>
+    </div>
+    <div class="train-results" id="trainResults">
+      <div class="message">Search the train directory to explore available train records.</div>
+    </div>
+  </div>
+</section>
+
+<h2 class="section-heading" id="features">Explore TravelMate Services</h2>
+<section class="features">
+  <a href="#booking" class="feature"><div class="feature-icon">🚉</div><div><strong>Station Explorer</strong><small>Explore Indian railway stations</small></div></a>
+  <a href="#directory" class="feature"><div class="feature-icon">🚆</div><div><strong>Train Directory</strong><small>Search train names and numbers</small></div></a>
+  <a href="/railway/live-status/" class="feature"><div class="feature-icon">📍</div><div><strong>Live Train Status</strong><small>Check train running information</small></div></a>
+  <a href="/railway/pnr-status/" class="feature"><div class="feature-icon">🎫</div><div><strong>PNR Status</strong><small>Check your PNR enquiry</small></div></a>
+  <a href="/chatbot/" class="feature"><div class="feature-icon">✦</div><div><strong>AI Travel Chatbot</strong><small>Ask questions to TravelMate AI</small></div></a>
+  <a href="/rag/documents/" class="feature"><div class="feature-icon">📚</div><div><strong>Document AI Assistant</strong><small>Upload documents and ask questions</small></div></a>
+  <a href="/bookings/history/" class="feature"><div class="feature-icon">📋</div><div><strong>My Bookings</strong><small>View your saved booking records</small></div></a>
+  <a href="/railway/schedule/" class="feature"><div class="feature-icon">🕒</div><div><strong>Train Schedule</strong><small>Explore train route and timings</small></div></a>
+  <a href="/railway/" class="feature"><div class="feature-icon">🔎</div><div><strong>Railway Search</strong><small>Explore railway information</small></div></a>
+</section>
+</main>
+
+<footer>
+  TravelMate AI · Smart Railway Travel Experience · India
+  <br><br>
+  Vande Bharat train image:
+  <a href="https://commons.wikimedia.org/wiki/File:Vande_Bharat_train.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>
+  · CC BY-SA 4.0
+</footer>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const dateInput = $("journeyDate");
+const notice = $("notice");
+
+const now = new Date();
+const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+dateInput.min = localToday;
+dateInput.value = localToday;
+
+function debounce(fn, delay = 350) {
+  let t;
+  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), delay); };
+}
+
+async function fetchJSON(url, options = {}) {
+  const res = await fetch(url, { method: "GET", headers: { Accept: "application/json" }, ...options });
+  let data;
+  try { data = await res.json(); } catch { throw new Error("Server returned an invalid response."); }
+  if (!res.ok) throw new Error(data.message || data.error || `Request failed (${res.status}).`);
+  return data;
+}
+
+function showNotice(msg, type = "info") {
+  notice.textContent = msg;
+  notice.className = "notice" + (type === "error" ? " error" : type === "success" ? " success" : "");
+  notice.style.display = "block";
+}
+function hideNotice() { notice.style.display = "none"; }
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+const val = (v, fb = "Not provided") => (v === null || v === undefined || v === "") ? fb : String(v);
+
+/* STATION AUTOCOMPLETE */
+function setupStationSearch(inputId, boxId) {
+  const input = $(inputId), box = $(boxId);
+  let reqNo = 0, activeIdx = -1;
+
+  const items = () => [...box.querySelectorAll(".suggestion[data-code]")];
+
+  function choose(station) {
+    input.value = `${station.name} (${station.code})`;
+    input.dataset.stationCode = station.code;
+    box.style.display = "none";
+    hideNotice();
+  }
+
+  const lookup = debounce(async () => {
+    const q = input.value.trim();
+    const me = ++reqNo;
+    box.innerHTML = "";
+    activeIdx = -1;
+    if (q.length < 2) { box.style.display = "none"; return; }
+
+    box.style.display = "block";
+    box.appendChild(el("div", "suggestion", "Searching stations..."));
+
+    try {
+      const data = await fetchJSON(`/railway/api/stations/?q=${encodeURIComponent(q)}`);
+      if (me !== reqNo) return;
+      box.innerHTML = "";
+      if (!Array.isArray(data.results) || !data.results.length) {
+        box.appendChild(el("div", "suggestion", "No stations found."));
+        return;
+      }
+      data.results.forEach(st => {
+        const item = el("div", "suggestion");
+        item.dataset.code = st.code;
+        item.append(el("span", "", st.name + " "), el("span", "station-code", `(${st.code})`));
+        item.addEventListener("mousedown", e => { e.preventDefault(); choose(st); });
+        item._station = st;
+        box.appendChild(item);
+      });
+    } catch (err) {
+      if (me !== reqNo) return;
+      box.innerHTML = "";
+      box.appendChild(el("div", "suggestion", "Unable to load stations."));
+      console.error("Station search:", err);
+    }
+  });
+
+  // Typing clears the previous selection; focusing alone does not.
+  input.addEventListener("input", () => { input.dataset.stationCode = ""; lookup(); });
+  input.addEventListener("focus", () => {
+    if (!input.dataset.stationCode && input.value.trim().length >= 2) lookup();
+  });
+
+  input.addEventListener("keydown", e => {
+    const list = items();
+    if (!list.length || box.style.display === "none") return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      activeIdx = (activeIdx + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length;
+      list.forEach((n, i) => n.classList.toggle("active", i === activeIdx));
+      list[activeIdx].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && activeIdx >= 0) {
+      e.preventDefault();
+      choose(list[activeIdx]._station);
+    } else if (e.key === "Escape") {
+      box.style.display = "none";
+    }
+  });
+
+  document.addEventListener("click", e => {
+    if (!input.contains(e.target) && !box.contains(e.target)) box.style.display = "none";
+  });
+}
+setupStationSearch("fromStation", "fromSuggestions");
+setupStationSearch("toStation", "toSuggestions");
+
+$("swapBtn").addEventListener("click", () => {
+  const a = $("fromStation"), b = $("toStation");
+  [a.value, b.value] = [b.value, a.value];
+  [a.dataset.stationCode, b.dataset.stationCode] = [b.dataset.stationCode || "", a.dataset.stationCode || ""];
+});
+
+/* ROUTE SEARCH */
+const routeSection = $("routeResults");
+const routeTrainResults = $("routeTrainResults");
+const routeDescription = $("routeDescription");
+const routeSummary = $("routeSummary");
+const routeSearchButton = $("routeSearchButton");
+let routeController = null;
+
+let lastSearch = null;
+const QUOTA_CODE = { GENERAL: "GN", TATKAL: "TQ", PREMIUM_TATKAL: "PT", LADIES: "LD", SENIOR: "SS" };
+
+function inr(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+function plainName(label) { return String(label || "").replace(/\s*\([A-Z0-9]+\)\s*$/, "").trim(); }
+
+function renderFareBox(t) {
+  const box = el("div", "fare-box");
+  const title = el("div", "fare-title");
+  title.append(el("span", "", "Ticket fare (per adult)"),
+    el("small", "", "Approx. estimate · tap a class for live fare · final fare on IRCTC"));
+  box.appendChild(title);
+
+  const chips = el("div", "fare-chips");
+  if (!Array.isArray(t.fares) || !t.fares.length) {
+    chips.appendChild(el("span", "message", "Fare is not available for this train. Please check IRCTC."));
+  } else {
+    t.fares.forEach(f => {
+      const chip = el("button", "fare-chip");
+      chip.type = "button";
+      chip.title = `${f.class_name} – click for live fare`;
+      chip.append(el("span", "fc-class", `${f.class_code} · ${f.class_name}`),
+                  el("span", "fc-price", inr(f.fare)),
+                  el("span", "fc-tag", "approx."));
+      chip.addEventListener("click", () => loadLiveFare(t, f, chip));
+      chips.appendChild(chip);
+    });
+  }
+  box.appendChild(chips);
+  return box;
+}
+
+async function loadLiveFare(t, f, chip) {
+  if (!lastSearch || chip.classList.contains("loading")) return;
+  chip.classList.add("loading");
+  try {
+    const params = new URLSearchParams({
+      train: t.number, from: lastSearch.fromCode, to: lastSearch.toCode,
+      date: lastSearch.date, class: f.class_code, quota: lastSearch.quota,
+      distance: t.distance_km || "", type: t.train_type || "", name: t.name || ""
+    });
+    const data = await fetchJSON(`/railway/api/fare/?${params}`);
+    chip.querySelector(".fc-price").textContent = inr(data.amount);
+    const tag = chip.querySelector(".fc-tag");
+    if (data.source === "railradar") { chip.classList.add("live"); tag.textContent = "live fare ✓"; }
+    else { tag.textContent = "approx. (live fare unavailable)"; }
+  } catch (err) {
+    chip.querySelector(".fc-tag").textContent = "unavailable";
+  } finally { chip.classList.remove("loading"); }
+}
+
+function renderBookAction(t) {
+  const wrap = el("div", "card-actions");
+  if (!lastSearch) return wrap;
+  const q = new URLSearchParams({
+    train_number: t.number, train_name: t.name || "",
+    source_code: lastSearch.fromCode, source_name: lastSearch.fromName,
+    destination_code: lastSearch.toCode, destination_name: lastSearch.toName,
+    journey_date: lastSearch.date, quota: lastSearch.quota,
+    distance_km: t.distance_km || "", train_type: t.train_type || ""
+  });
+  const a = el("a", "book-btn", "🎫 Prepare Booking");
+  a.href = `/bookings/create/?${q}`;
+  wrap.appendChild(a);
+  return wrap;
+}
+
+function renderRouteTrain(t) {
+  const card = el("article", "route-card");
+  const top = el("div", "route-card-top");
+  const info = el("div");
+  info.append(
+    el("div", "route-train-name", val(t.name, "Train name unavailable")),
+    el("div", "route-train-number", "Train Number: " + val(t.number, "Unavailable"))
+  );
+  top.append(info, el("div", "route-train-type", val(t.train_type, "Train")));
+
+  const timing = el("div", "route-timing");
+  const dep = el("div", "time-block");
+  dep.append(el("div", "time-value", t.departure || "--:--"), el("div", "time-label", "DEPARTURE"));
+  const dur = el("div", "journey-duration");
+  dur.append(el("div", "", val(t.duration_text || t.duration, "Duration unavailable")), el("div", "journey-line"));
+  const arr = el("div", "time-block");
+  arr.append(el("div", "time-value", t.arrival || "--:--"), el("div", "time-label", "ARRIVAL"));
+  timing.append(dep, dur, arr);
+
+  const meta = el("div", "route-meta");
+  const add = (label, v) => { if (v !== null && v !== undefined) meta.appendChild(el("span", "", `${label}: ${v}`)); };
+  add("Distance", t.distance_km ? t.distance_km + " km" : t.distance);
+  add("Halts", t.total_halts);
+  add("Departure day", t.departure_day);
+  add("Arrival day", t.arrival_day);
+
+  if (t.live && typeof t.live === "object") {
+    const parts = [];
+    if (t.live.delay !== undefined && t.live.delay !== null) parts.push(`Delay: ${t.live.delay} min`);
+    if (t.live.status) parts.push(String(t.live.status));
+    if (parts.length) meta.appendChild(el("span", "live-status", parts.join(" · ")));
+  }
+
+  card.append(top, timing, meta);
+  card.append(renderFareBox(t));
+  card.append(renderBookAction(t));
+  return card;
+}
+
+function renderRouteResults(data) {
+  routeTrainResults.innerHTML = "";
+  routeSummary.innerHTML = "";
+  routeDescription.textContent = `${data.from || "Source"} → ${data.to || "Destination"} · ${data.date || ""}`;
+  routeSummary.append(
+    el("span", "summary-chip", `${data.count || 0} train(s) found`),
+    el("span", "summary-chip", `Journey date: ${data.date || "Not available"}`),
+    el("span", "summary-chip", "Quota: " + (data.quota || "GN")),
+    el("span", "summary-chip", data.cached ? "Cached result" : "Fresh API response")
+  );
+  if (!Array.isArray(data.results) || !data.results.length) {
+    routeTrainResults.appendChild(el("div", "empty-state", "No trains were returned for this route and date. Try another date or station combination."));
+    return;
+  }
+  data.results.forEach(t => routeTrainResults.appendChild(renderRouteTrain(t)));
+}
+
+async function prepareRouteSearch() {
+  hideNotice();
+  const fromCode = $("fromStation").dataset.stationCode;
+  const toCode = $("toStation").dataset.stationCode;
+  const date = dateInput.value;
+
+  if (!fromCode || !toCode) return showNotice("Please select both stations from the autocomplete suggestions.", "error");
+  if (fromCode === toCode) return showNotice("Source and destination stations must be different.", "error");
+  if (!date) return showNotice("Please select your journey date.", "error");
+  if (date < localToday) return showNotice("Journey date cannot be in the past.", "error");
+
+  if (routeController) routeController.abort();
+  const controller = routeController = new AbortController();
+
+  routeSearchButton.disabled = true;
+  routeSearchButton.textContent = "Searching trains...";
+  routeSection.style.display = "block";
+  routeTrainResults.innerHTML = "";
+  routeSummary.innerHTML = "";
+  routeDescription.textContent = `${fromCode} → ${toCode} · ${date}`;
+  routeTrainResults.appendChild(el("div", "loading-state", "Connecting to railway timetable service..."));
+  routeSection.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  try {
+    const quota = QUOTA_CODE[$("quota").value] || "GN";
+    lastSearch = { fromCode, toCode, date, quota,
+      fromName: plainName($("fromStation").value), toName: plainName($("toStation").value) };
+    const params = new URLSearchParams({ from: fromCode, to: toCode, date, live: "false", quota });
+    const res = await fetch(`/railway/api/route/?${params}`, {
+      method: "GET", headers: { Accept: "application/json" }, signal: controller.signal
+    });
+    let data;
+    try { data = await res.json(); } catch { throw new Error("The server returned an invalid response."); }
+    if (!res.ok || data.success === false) throw new Error(data.message || `Route search failed (${res.status}).`);
+    if (routeController !== controller) return;
+
+    renderRouteResults(data);
+    showNotice(
+      data.count > 0
+        ? `${data.count} train(s) found for ${fromCode} → ${toCode}.`
+        : "Search completed, but no trains were returned for this route and date.",
+      data.count > 0 ? "success" : "info"
+    );
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    console.error("Route search error:", err);
+    routeTrainResults.innerHTML = "";
+    routeTrainResults.appendChild(el("div", "empty-state", err.message || "Unable to search this route."));
+    showNotice(err.message || "Unable to connect to the railway timetable service.", "error");
+  } finally {
+    if (routeController === controller) {
+      routeSearchButton.disabled = false;
+      routeSearchButton.textContent = "🔍 Search Trains";
+      routeController = null;
+    }
+  }
+}
+routeSearchButton.addEventListener("click", prepareRouteSearch);
+$("quota").addEventListener("change", () => {
+  if (routeSection.style.display === "block" && $("fromStation").dataset.stationCode && $("toStation").dataset.stationCode) prepareRouteSearch();
+});
+
+/* TRAIN DIRECTORY */
+const trainInput = $("trainQuery");
+const trainResults = $("trainResults");
+let trainReq = 0;
+
+async function searchTrains() {
+  const q = trainInput.value.trim();
+  const me = ++trainReq;
+
+  if (q.length < 2) {
+    trainResults.innerHTML = '<div class="message">Enter at least two characters.</div>';
+    return;
+  }
+  trainResults.innerHTML = '<div class="message">Searching train database...</div>';
+
+  try {
+    const data = await fetchJSON(`/railway/api/trains/?q=${encodeURIComponent(q)}`);
+    if (me !== trainReq) return;
+    trainResults.innerHTML = "";
+
+    if (!Array.isArray(data.results) || !data.results.length) {
+      trainResults.innerHTML = '<div class="message">No trains found.</div>';
+      return;
+    }
+    trainResults.appendChild(el("div", "count", `${data.count ?? data.results.length} train records found`));
+
+    data.results.forEach(t => {
+      const card = el("div", "train-card");
+      const info = el("div");
+      info.append(el("div", "train-name", t.name), el("div", "train-number", "Train Number: " + t.number));
+      card.append(info, el("div", "train-type", [t.train_type, t.category].filter(Boolean).join(" · ") || "Train"));
+      trainResults.appendChild(card);
+    });
+  } catch (err) {
+    if (me !== trainReq) return;
+    trainResults.innerHTML = '<div class="message">Unable to search trains. Please try again.</div>';
+    console.error("Train directory error:", err);
+  }
+}
+$("trainSearchBtn").addEventListener("click", searchTrains);
+trainInput.addEventListener("input", debounce(searchTrains, 350));
+trainInput.addEventListener("keydown", e => { if (e.key === "Enter") searchTrains(); });
+</script>
+</body>
+</html>

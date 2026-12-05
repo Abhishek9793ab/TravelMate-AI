@@ -1,0 +1,668 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Schedule | TravelMate AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f8fd;
+            color: #17365f;
+        }
+
+        .navbar {
+            background: linear-gradient(100deg, #0756b8, #073d8d);
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .hero {
+            background: white;
+            border: 1px solid #e1eaf5;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 10px 30px #17365f0b;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #8190a5;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 23px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #dce6f2;
+            border-radius: 10px;
+            padding: 15px;
+            color: #17365f;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1472ce;
+            box-shadow: 0 0 0 3px #1472ce15;
+        }
+
+        button {
+            border: none;
+            border-radius: 10px;
+            background: #0756b8;
+            color: white;
+            padding: 0 25px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            background: #064694;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            color: #71819a;
+            font-size: 12px;
+        }
+
+        .option input {
+            accent-color: #0756b8;
+        }
+
+        .notice {
+            display: none;
+            margin-top: 18px;
+            padding: 13px;
+            border-radius: 9px;
+            background: #edf5ff;
+            color: #24558b;
+            font-size: 13px;
+        }
+
+        .notice.error {
+            background: #fff0f0;
+            color: #c62828;
+        }
+
+        .summary {
+            display: none;
+            background: white;
+            border: 1px solid #e1eaf5;
+            border-radius: 16px;
+            margin-top: 22px;
+            padding: 22px;
+        }
+
+        .summary-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .train-name {
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .train-number {
+            color: #1472ce;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .tag {
+            background: #eaf3ff;
+            color: #0756b8;
+            border-radius: 30px;
+            padding: 8px 13px;
+            height: fit-content;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .stat {
+            background: #f6f9fe;
+            border: 1px solid #e8eef7;
+            padding: 14px;
+            border-radius: 10px;
+        }
+
+        .stat small {
+            color: #8392a7;
+            display: block;
+            font-size: 11px;
+        }
+
+        .stat strong {
+            display: block;
+            margin-top: 7px;
+            font-size: 16px;
+        }
+
+        .section {
+            background: white;
+            border: 1px solid #e1eaf5;
+            border-radius: 16px;
+            padding: 22px;
+            margin-top: 22px;
+        }
+
+        .section h2 {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .route-list {
+            position: relative;
+        }
+
+        .stop {
+            display: grid;
+            grid-template-columns: 55px 1fr auto;
+            gap: 13px;
+            position: relative;
+            padding: 0 0 25px;
+        }
+
+        .stop:last-child {
+            padding-bottom: 0;
+        }
+
+        .stop-marker {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .stop-marker::before {
+            content: "";
+            width: 12px;
+            height: 12px;
+            background: #1472ce;
+            border: 3px solid #e4f0ff;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .stop:not(:last-child) .stop-marker::after {
+            content: "";
+            position: absolute;
+            top: 14px;
+            bottom: -12px;
+            width: 2px;
+            background: #cbdff5;
+        }
+
+        .station-name {
+            font-weight: 750;
+            font-size: 14px;
+        }
+
+        .station-code {
+            color: #1472ce;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .station-sequence {
+            color: #8795a8;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .stop-times {
+            text-align: right;
+            font-size: 12px;
+            line-height: 1.8;
+            color: #526b8a;
+        }
+
+        .stop-times strong {
+            color: #17365f;
+        }
+
+        .halt {
+            display: inline-block;
+            background: #edf5ff;
+            color: #0756b8;
+            padding: 4px 7px;
+            border-radius: 5px;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 28px 10px;
+            color: #8795a8;
+            font-size: 13px;
+        }
+
+        footer {
+            background: #0b2d5c;
+            color: #d5e6fa;
+            text-align: center;
+            padding: 22px;
+            font-size: 12px;
+            margin-top: 45px;
+        }
+
+        @media(max-width: 650px) {
+            .container {
+                width: 94%;
+                margin-top: 20px;
+            }
+
+            .hero, .section, .summary {
+                padding: 18px;
+            }
+
+            .search-row {
+                flex-direction: column;
+            }
+
+            .search-row button {
+                padding: 14px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .stop {
+                grid-template-columns: 28px 1fr;
+                gap: 9px;
+            }
+
+            .stop-times {
+                grid-column: 2;
+                text-align: left;
+                margin-top: 5px;
+            }
+
+            .navbar {
+                padding: 15px 4%;
+            }
+        }
+    .fare-note{color:#71819a;font-size:12px;margin:-4px 0 14px}
+.fare-grid{display:flex;flex-wrap:wrap;gap:12px}
+.fare-card{background:#fff;border:1px solid #d7e5f7;border-radius:12px;padding:13px 18px;min-width:130px}
+.fare-card small{display:block;color:#71819a;font-size:11px;font-weight:700}
+.fare-card strong{display:block;color:#123b75;font-size:20px;margin-top:4px}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a class="brand" href="/railway/search/">🚆 TravelMate AI</a>
+    <a class="nav-link" href="/railway/search/">← Back to Train Search</a>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <h1>Train Schedule Explorer</h1>
+        <p class="subtitle">
+            Explore the complete train timetable, station sequence,
+            arrival and departure times, halts and distance.
+        </p>
+
+        <div class="search-row">
+            <input
+                id="trainNumber"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="Enter train number, e.g. 12952"
+            >
+            <button id="searchButton" onclick="loadSchedule()">
+                View Schedule
+            </button>
+        </div>
+
+        <label class="option">
+            <input type="checkbox" id="haltsOnly">
+            Show only stations where the train halts
+        </label>
+
+        <div class="notice" id="notice"></div>
+    </section>
+
+    <section class="summary" id="summary">
+        <div class="summary-top">
+            <div>
+                <div class="train-name" id="trainName">Train</div>
+                <div class="train-number" id="trainNumberLabel"></div>
+            </div>
+            <span class="tag">RAILRADAR TIMETABLE</span>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <small>Source</small>
+                <strong id="source">—</strong>
+            </div>
+            <div class="stat">
+                <small>Destination</small>
+                <strong id="destination">—</strong>
+            </div>
+            <div class="stat">
+                <small>Total Distance</small>
+                <strong id="distance">—</strong>
+            </div>
+            <div class="stat">
+                <small>Total Halts</small>
+                <strong id="totalHalts">—</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="fareSection" style="display:none;">
+        <h2>Ticket Fare (full journey, per adult)</h2>
+        <p class="fare-note">Approximate fares, General quota. Actual fare depends on class, quota, date and concessions – confirm on IRCTC.</p>
+        <div class="fare-grid" id="fareGrid"></div>
+    </section>
+
+    <section class="section" id="routeSection" style="display:none;">
+        <h2>Complete Train Route</h2>
+        <div class="route-list" id="routeList"></div>
+    </section>
+
+</main>
+
+<footer>
+    TravelMate AI · Indian Railways · Train Schedule Information
+</footer>
+
+<script>
+    const trainInput = document.getElementById("trainNumber");
+    const button = document.getElementById("searchButton");
+    const notice = document.getElementById("notice");
+    const summary = document.getElementById("summary");
+    const routeSection = document.getElementById("routeSection");
+    const routeList = document.getElementById("routeList");
+
+    function showMessage(message, isError = false) {
+        notice.textContent = message;
+        notice.className = isError ? "notice error" : "notice";
+        notice.style.display = "block";
+    }
+
+    function hideMessage() {
+        notice.style.display = "none";
+    }
+
+    function safeText(value, fallback = "—") {
+        if (value === null || value === undefined || value === "") {
+            return fallback;
+        }
+        return String(value);
+    }
+
+    function stationText(station) {
+        if (!station || typeof station !== "object") {
+            return safeText(station);
+        }
+
+        const name = station.name || "";
+        const code = station.code || "";
+
+        if (name && code) return `${name} (${code})`;
+        return name || code || "—";
+    }
+
+    function dayText(day) {
+        if (day === null || day === undefined) return "";
+
+        const number = Number(day);
+
+        if (!Number.isFinite(number)) return "";
+
+        return `Day ${number}`;
+    }
+
+    function createStop(stop, index, total) {
+        const station = stop.station || {};
+        const row = document.createElement("div");
+        row.className = "stop";
+
+        const marker = document.createElement("div");
+        marker.className = "stop-marker";
+
+        const details = document.createElement("div");
+
+        const name = document.createElement("div");
+        name.className = "station-name";
+        name.textContent = stationText(station);
+
+        const code = document.createElement("div");
+        code.className = "station-code";
+        code.textContent = station.code
+            ? `Station Code: ${station.code}`
+            : "Station details";
+
+        const sequence = document.createElement("div");
+        sequence.className = "station-sequence";
+        sequence.textContent =
+            `Stop ${safeText(stop.sequence, index + 1)} of ${total}`;
+
+        details.append(name, code, sequence);
+
+        const times = document.createElement("div");
+        times.className = "stop-times";
+
+        const arrival = document.createElement("div");
+        arrival.innerHTML = "<strong>Arrival:</strong> ";
+        arrival.append(
+            document.createTextNode(safeText(stop.arrival, "Starting point"))
+        );
+
+        const departure = document.createElement("div");
+        departure.innerHTML = "<strong>Departure:</strong> ";
+        departure.append(
+            document.createTextNode(safeText(stop.departure, "Final stop"))
+        );
+
+        const day = document.createElement("div");
+        day.textContent = [
+            dayText(stop.arrivalDay),
+            dayText(stop.departureDay)
+        ].filter(Boolean).join(" · ");
+
+        times.append(arrival, departure, day);
+
+        if (stop.isHalt) {
+            const halt = document.createElement("span");
+            halt.className = "halt";
+            halt.textContent = "Halt";
+            times.appendChild(halt);
+        }
+
+        if (stop.platform) {
+            const platform = document.createElement("div");
+            platform.textContent = `Platform: ${stop.platform}`;
+            times.appendChild(platform);
+        }
+
+        row.append(marker, details, times);
+        return row;
+    }
+
+    function renderSchedule(data) {
+        const train = data.train || {};
+        const route = Array.isArray(data.route) ? data.route : [];
+
+        document.getElementById("trainName").textContent =
+            safeText(train.name, "Train Schedule");
+
+        document.getElementById("trainNumberLabel").textContent =
+            `Train Number: ${safeText(train.number, trainInput.value.trim())}`;
+
+        document.getElementById("source").textContent =
+            stationText(train.source);
+
+        document.getElementById("destination").textContent =
+            stationText(train.destination);
+
+        document.getElementById("distance").textContent =
+            train.distance !== undefined
+                ? `${train.distance} km`
+                : (data.distance_km ? `${data.distance_km} km` : "Not available");
+
+        document.getElementById("totalHalts").textContent =
+            safeText(train.totalHalts);
+
+        routeList.replaceChildren();
+
+        if (!route.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent =
+                "No station route details were returned by the provider.";
+            routeList.appendChild(empty);
+        } else {
+            route.forEach((stop, index) => {
+                routeList.appendChild(
+                    createStop(stop, index, route.length)
+                );
+            });
+        }
+
+        const fareGrid = document.getElementById("fareGrid");
+        const fareSection = document.getElementById("fareSection");
+        fareGrid.replaceChildren();
+        const fares = Array.isArray(data.fares) ? data.fares : [];
+        fares.forEach(f => {
+            const card = document.createElement("div");
+            card.className = "fare-card";
+            const label = document.createElement("small");
+            label.textContent = `${f.class_code} · ${f.class_name}`;
+            const price = document.createElement("strong");
+            price.textContent = "₹" + Number(f.fare).toLocaleString("en-IN");
+            card.append(label, price);
+            fareGrid.appendChild(card);
+        });
+        fareSection.style.display = fares.length ? "block" : "none";
+
+        summary.style.display = "block";
+        routeSection.style.display = "block";
+    }
+
+    async function loadSchedule() {
+        const number = trainInput.value.trim();
+        const haltsOnly = document.getElementById("haltsOnly").checked;
+
+        if (!/^\d{1,6}$/.test(number)) {
+            showMessage("Please enter a valid numeric train number.", true);
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Loading...";
+        summary.style.display = "none";
+        routeSection.style.display = "none";
+        hideMessage();
+
+        try {
+            const params = new URLSearchParams({
+                number: number,
+                haltsOnly: String(haltsOnly)
+            });
+
+            const response = await fetch(
+                `/railway/api/schedule/?${params.toString()}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to load train schedule."
+                );
+            }
+
+            renderSchedule(data);
+
+            showMessage(
+                data.cached
+                    ? "Schedule loaded from local cache."
+                    : "Schedule loaded successfully from RailRadar."
+            );
+
+        } catch (error) {
+            showMessage(error.message, true);
+            console.error(error);
+        } finally {
+            button.disabled = false;
+            button.textContent = "View Schedule";
+        }
+    }
+
+    trainInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            loadSchedule();
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PNR Status | TravelMate AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7fc;color:#183653}
+nav{background:#0756a5;color:white;padding:18px 7%;display:flex;justify-content:space-between}
+nav a{color:white;text-decoration:none}
+.container{max-width:950px;width:92%;margin:40px auto}
+.hero{text-align:center;margin-bottom:28px}
+.hero h1{color:#0756a5;font-size:32px;margin-bottom:10px}
+.hero p{color:#718198}
+.card{background:white;border-radius:15px;padding:25px;margin-bottom:20px;box-shadow:0 6px 25px #1836530d}
+label{display:block;font-weight:bold;margin-bottom:10px}
+.search{display:flex;gap:12px}
+input{flex:1;min-width:0;padding:15px;border:1px solid #ccd8e8;border-radius:9px;font-size:17px}
+button{background:#0864b5;color:white;border:0;padding:14px 23px;border-radius:9px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+.message{display:none;padding:14px;border-radius:9px;margin-bottom:18px}
+.info{display:block;background:#eaf4ff;color:#0756a5}
+.error{display:block;background:#fff0f0;color:#9b2525}
+.train{border-bottom:1px solid #e5edf5;padding-bottom:18px}
+.train h2{color:#0756a5;margin-bottom:8px}
+.details{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+.item{background:#f3f8fe;padding:15px;border-radius:9px}
+.item small{display:block;color:#718198;margin-bottom:7px}
+.item strong{color:#164c83;overflow-wrap:anywhere}
+.section-title{margin:25px 0 15px;color:#164c83}
+.passenger{border:1px solid #e3ebf4;padding:17px;border-radius:10px;margin-bottom:12px}
+.passenger-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.status{padding:7px 11px;background:#e8f3ff;color:#0756a5;border-radius:20px;font-size:13px;font-weight:bold}
+.passenger p{font-size:14px;color:#64758b;margin-top:7px}
+.chart-link{display:inline-block;margin-top:18px;color:#0756a5;font-weight:bold}
+.footer{text-align:center;color:#718198;font-size:13px;margin:25px 0}
+@media(max-width:600px){
+.hero h1{font-size:26px}
+.search{flex-direction:column}
+button{width:100%}
+.details{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<nav>
+<strong>TravelMate AI</strong>
+<a href="/railway/search/">← Train Search</a>
+</nav>
+
+<main class="container">
+<header class="hero">
+<h1>PNR Status Enquiry</h1>
+<p>Check booking status, passenger status and chart preparation.</p>
+</header>
+
+<section class="card">
+<label for="pnr">Enter 10-digit PNR Number</label>
+<div class="search">
+<input id="pnr" type="text" maxlength="10" inputmode="numeric" placeholder="Enter PNR number">
+<button id="searchBtn">Check Status</button>
+</div>
+</section>
+
+<div id="message" class="message"></div>
+<section id="result"></section>
+
+<p class="footer">PNR data is fetched from RailRadar. Avoid sharing your PNR publicly.</p>
+</main>
+
+<script>
+const input=document.getElementById("pnr");
+const button=document.getElementById("searchBtn");
+const message=document.getElementById("message");
+const result=document.getElementById("result");
+
+function element(parent,tag,cls,value){
+    const node=document.createElement(tag);
+    if(cls)node.className=cls;
+    if(value!==undefined&&value!==null)node.textContent=String(value);
+    parent.appendChild(node);
+    return node;
+}
+
+function showMessage(text,type){
+    message.textContent=text;
+    message.className="message "+type;
+}
+
+function addDetail(parent,label,value){
+    const item=element(parent,"div","item");
+    element(item,"small","",label);
+    element(item,"strong","",value??"Not available");
+}
+
+function render(data){
+    result.replaceChildren();
+
+    const card=element(result,"div","card");
+    const train=element(card,"div","train");
+
+    element(train,"h2","",data.train.name);
+    element(train,"p","","Train No. "+data.train.number);
+    element(train,"p","","PNR: "+data.pnr_number);
+
+    const details=element(card,"div","details");
+    addDetail(details,"FROM",data.train.source);
+    addDetail(details,"TO",data.train.destination);
+    addDetail(details,"JOURNEY DATE",data.journey.date);
+    addDetail(details,"CLASS",data.journey.class);
+    addDetail(details,"QUOTA",data.journey.quota);
+    addDetail(details,"BOOKING FARE",data.journey.booking_fare);
+
+    element(card,"h3","section-title","Passenger Status");
+
+    if(!data.passengers.length){
+        element(card,"p","","No passenger information returned.");
+    }
+
+    data.passengers.forEach(passenger=>{
+        const box=element(card,"div","passenger");
+        const head=element(box,"div","passenger-head");
+
+        element(head,"strong","","Passenger "+passenger.passenger_number);
+
+        element(
+            head,
+            "span",
+            "status",
+            passenger.current_status||"Status unavailable"
+        );
+
+        element(box,"p","","Booking Status: "+(passenger.booking_status||"Not available"));
+
+        const berth=[
+            passenger.coach,
+            passenger.berth_number,
+            passenger.berth_code
+        ].filter(v=>v!==null&&v!==undefined&&v!=="").join(" / ");
+
+        element(box,"p","","Coach / Berth: "+(berth||"Not allotted"));
+
+        if(passenger.is_confirmed===true){
+            element(box,"p","","Reservation: Confirmed");
+        }else if(passenger.is_rac===true){
+            element(box,"p","","Reservation: RAC");
+        }else if(passenger.is_waitlisted===true){
+            element(box,"p","","Reservation: Waitlisted");
+        }else if(passenger.is_cancelled===true){
+            element(box,"p","","Reservation: Cancelled");
+        }
+    });
+
+    element(card,"h3","section-title","Chart Information");
+
+    const chart=element(card,"div","item");
+    element(chart,"small","","Chart Status");
+    element(chart,"strong","",data.charting.status||"Not available");
+
+    if(data.charting.chart_url){
+        const link=element(card,"a","chart-link","Open Official Chart");
+        link.href=data.charting.chart_url;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+    }
+
+    showMessage(
+        "PNR information received from "+(data.source||"RailRadar")+
+        (data.cached?" (cached result)":""),
+        "info"
+    );
+}
+
+async function searchPNR(){
+    const pnr=input.value.trim();
+
+    if(!/^\d{10}$/.test(pnr)){
+        showMessage("Please enter a valid 10-digit PNR number.","error");
+        return;
+    }
+
+    button.disabled=true;
+    button.textContent="Checking...";
+    result.replaceChildren();
+    showMessage("Fetching PNR information...","info");
+
+    try{
+        const response=await fetch(
+            "/railway/api/pnr-status/?pnr="+encodeURIComponent(pnr)
+        );
+
+        const data=await response.json();
+
+        if(!response.ok||!data.success){
+            throw new Error(data.message||"Unable to fetch PNR status.");
+        }
+
+        render(data);
+
+    }catch(error){
+        showMessage(error.message,"error");
+    }finally{
+        button.disabled=false;
+        button.textContent="Check Status";
+    }
+}
+
+button.addEventListener("click",searchPNR);
+
+input.addEventListener("keydown",event=>{
+    if(event.key==="Enter")searchPNR();
+});
+</script>
+</body>
+</html>

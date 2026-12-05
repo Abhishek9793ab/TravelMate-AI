@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Details | TravelMate AI{% endblock %}
+
+{% block extra_css %}
+<style>
+.bd-wrap { max-width: 900px; margin: 45px auto; padding: 20px; }
+.bd-card {
+    background: #fff; padding: 28px; border-radius: 20px;
+    border: 1px solid #dbeafe; box-shadow: 0 10px 35px rgba(15,45,90,.08);
+    margin-bottom: 22px;
+}
+.bd-card h2 { color: #123b75; margin-bottom: 6px; }
+.bd-card h3 { color: #174a91; margin: 0 0 12px; }
+.bd-row { display: flex; justify-content: space-between; padding: 8px 0;
+          border-bottom: 1px solid #eef2f7; }
+.bd-row span:first-child { font-weight: 700; color: #475569; }
+.bd-pass { padding: 12px 0; border-bottom: 1px solid #eef2f7; }
+.bd-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.bd-btn {
+    display: inline-block; padding: 12px 22px; border-radius: 10px; border: 0;
+    font-weight: 750; cursor: pointer; text-decoration: none; font-size: 15px;
+}
+.bd-primary { background: #1d4ed8; color: #fff; }
+.bd-green { background: #15803d; color: #fff; }
+.bd-danger { background: #fee2e2; color: #991b1b; }
+.bd-note { background: #fef9c3; color: #854d0e; padding: 14px 16px;
+           border-radius: 10px; margin-top: 18px; font-size: 14px; }
+.bd-msg { padding: 12px 16px; border-radius: 10px; margin-bottom: 14px;
+          background: #eff6ff; color: #1d4ed8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bd-wrap">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="bd-msg">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="bd-card">
+        <h2>Booking Details</h2>
+        <h3>{{ booking.train_name }} ({{ booking.train_number }})</h3>
+
+        <div class="bd-row"><span>From</span><span>{{ booking.source_name }} ({{ booking.source_code }})</span></div>
+        <div class="bd-row"><span>To</span><span>{{ booking.destination_name }} ({{ booking.destination_code }})</span></div>
+        <div class="bd-row"><span>Journey Date</span><span>{{ booking.journey_date|date:"d M Y" }}</span></div>
+        <div class="bd-row"><span>Class</span><span>{{ booking.get_travel_class_display|default:"Not selected" }}</span></div>
+        <div class="bd-row"><span>Quota</span><span>{{ booking.get_quota_display }}</span></div>
+        <div class="bd-row"><span>Passengers</span><span>{{ booking.total_passengers }}</span></div>
+        <div class="bd-row">
+            <span>Fare</span>
+            <span>
+                {% if booking.total_fare %}<strong>₹{{ booking.total_fare|floatformat:0 }}</strong> <small>(approx. for {{ booking.total_passengers }} passenger{{ booking.total_passengers|pluralize }})</small>{% else %}Check on IRCTC{% endif %}
+            </span>
+        </div>
+        <div class="bd-row"><span>Status</span><span>{{ booking.get_booking_status_display }}</span></div>
+        <div class="bd-row"><span>Booking Ref</span><span>{{ booking.booking_reference }}</span></div>
+    </div>
+
+    <div class="bd-card">
+        <h2>Passengers</h2>
+        {% for p in booking.passengers.all %}
+            <div class="bd-pass">
+                <strong>{{ forloop.counter }}. {{ p.full_name }}</strong><br>
+                Age: {{ p.age }} | {{ p.get_gender_display }} |
+                Berth: {{ p.get_berth_preference_display|default:"No preference" }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="bd-actions">
+        <a class="bd-btn bd-primary" href="{% url 'bookings:pdf' booking.id %}">Download PDF Summary</a>
+        <a class="bd-btn bd-green" href="https://www.irctc.co.in/nget/train-search"
+           target="_blank" rel="noopener">Book Ticket on IRCTC</a>
+
+        {% if booking.booking_status == "DRAFT" or booking.booking_status == "SUBMITTED" %}
+        <form method="post" action="{% url 'bookings:cancel' booking.id %}">
+            {% csrf_token %}
+            <button type="submit" class="bd-btn bd-danger">Cancel Booking Record</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="bd-note">
+        Ye TravelMate ka booking summary hai, IRCTC ka ticket nahi. Asli ticket aur PNR
+        sirf IRCTC website/app se milega. Upar ki details dekh ke wahan book karo.
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+asgiref==3.12.1
+Django==5.2.18
+djangorestframework==3.18.3
+python-dotenv==1.2.4
+sqlparse==0.6.0
+typing_extensions==4.16.0
+tzdata==2026.6
+
+# Railway API + Gemini chatbot
+requests
+
+# Booking PDF
+reportlab
+
+# Document AI (RAG)
+pypdf
+numpy
+chromadb
+sentence-transformers
