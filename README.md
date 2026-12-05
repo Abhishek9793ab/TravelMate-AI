@@ -1,3 +1,4 @@
+
 # TravelMate AI
 
 Django app for Indian Railways: train search with ticket prices, schedule,
@@ -25,3 +26,6 @@ python manage.py runserver
 * Understands "Delhi to Lucknow 15 Dec", "delhi se lucknow kal", "book ticket".
 * Type **cancel** anytime to leave a flow.
 * Free-form travel questions go to Gemini (needs `GEMINI_API_KEY`).
+
+
+
