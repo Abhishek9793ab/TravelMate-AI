@@ -17,3 +17,9 @@ pypdf
 numpy
 chromadb
 sentence-transformers
+
+# Render Deployment
+gunicorn
+whitenoise
+dj-database-url
+psycopg[binary]

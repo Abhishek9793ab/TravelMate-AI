@@ -1,11 +1,13 @@
 
 import os
 from pathlib import Path
+
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from project root .env
+# Load local environment variables
 load_dotenv(BASE_DIR / ".env")
 
 # Security
@@ -17,14 +19,20 @@ SECRET_KEY = os.getenv(
 )
 
 if not SECRET_KEY:
-    raise RuntimeError(
-        "DJANGO_SECRET_KEY must be configured in production."
-    )
+    raise RuntimeError("DJANGO_SECRET_KEY must be configured in production.")
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    for host in os.getenv(
+        "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1"
+    ).split(",")
     if host.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
 ]
 
 # Applications
@@ -36,7 +44,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
 
-    # TravelMate applications
     "core.apps.CoreConfig",
     "accounts.apps.AccountsConfig",
     "railway.apps.RailwayConfig",
@@ -45,8 +52,10 @@ INSTALLED_APPS = [
     "chatbot.apps.ChatbotConfig",
 ]
 
+# Middleware
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -76,12 +85,25 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # Database
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=not DEBUG,
+        )
     }
-}
+elif DEBUG:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+else:
+    raise RuntimeError("DATABASE_URL must be configured in production.")
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -110,9 +132,21 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 # Uploaded files
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Render HTTPS proxy
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Authentication
 LOGIN_URL = "/accounts/login/"
@@ -128,4 +162,7 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 # Railway API configuration
 RAILRADAR_API_KEY = os.getenv("RAILRADAR_API_KEY", "")
-RAILRADAR_BASE_URL = os.getenv("RAILRADAR_BASE_URL", "")
+RAILRADAR_BASE_URL = os.getenv(
+    "RAILRADAR_BASE_URL",
+    "https://api.railradar.in/v1"
+)
